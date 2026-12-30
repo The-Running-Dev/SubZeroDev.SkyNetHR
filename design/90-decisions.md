@@ -7141,6 +7141,12 @@ Chosen: **declare it in this reconciliation's pull request**, optional, a non-ne
 Rejected: **a separate `/agentkit:fix` bug**, because the user chose to close it here. **Leaving it undeclared**, because the schema would not name a field the runtime sends, and a consumer generated from it would drop the field.
 Reversibility: cheap; the Phase 4 wire has no consumer yet.
 
+### 2026-12-30 — D294 A public website in `website/`, built with the shared masthead
+Context: the project has no public page. The site is published at `skynet-hr.subzerodev.com` through GitHub Pages.
+Chosen: **a static site under `website/`** with its own `package.json`, whose one dependency is `subzerodev-platform-ui-masthead`. The server, the image and the root package are unchanged.
+Rejected: **hand-copying the masthead markup**, because every SubZeroDev site would then drift separately. **A separate repository for the site**, because the screenshots and claims are about this code and belong beside it.
+Reversibility: cheap.
+
 ## Open
 
 Staging only. Once an item becomes an issue it leaves this list.

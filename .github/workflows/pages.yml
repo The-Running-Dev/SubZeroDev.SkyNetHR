@@ -1,0 +1,25 @@
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'website/**'
+      - '.github/workflows/pages.yml'
+  pull_request:
+    paths:
+      - 'website/**'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  site:
+    uses: The-Running-Dev/GitHub-ActionTemplates/.github/workflows/pages.yml@v1
+    with:
+      working-directory: website
+      node-version: "22"
