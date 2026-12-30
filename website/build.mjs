@@ -55,7 +55,7 @@ function page({ title, description, content, current }) {
 <meta property="og:type" content="website">
 <meta property="og:title" content="${escape(title)}">
 <meta property="og:description" content="${escape(description)}">
-<meta property="og:url" content="${address}">
+<meta property="og:url" content="${address}${current === "index.html" ? "" : current}">
 <meta property="og:image" content="${address}screenshots/approval.jpg">
 <link rel="icon" href="${icon}">
 <style>${css}</style>
@@ -76,7 +76,14 @@ ${masthead.value.html}
 
 const repo = "https://github.com/The-Running-Dev/SubZeroDev.SkyNetHR";
 const part = (heading, items, extra = "") => `<section class="tool stack"><h2>${heading}</h2>${list(items.map(escape))}${extra}</section>`;
-const size = (file) => ({ "audit.jpg": 600, "payroll.jpg": 425, "requisitions.jpg": 650, "reviews.jpg": 200 })[file] ?? 1200;
+// Reads a JPEG's height from its first start-of-frame marker.
+const size = (file) => {
+  const data = readFileSync(new URL(`screenshots/${file}`, import.meta.url));
+  for (let at = 2; at < data.length; at += 2 + data.readUInt16BE(at + 2)) {
+    if (data[at + 1] >= 0xc0 && data[at + 1] <= 0xc2) return data.readUInt16BE(at + 5);
+  }
+  throw new Error(`no frame header in ${file}`);
+};
 const shot = (file, alt, caption) => `<figure class="shot"><a href="screenshots/${file}"><img src="screenshots/${file}" width="2000" height="${size(file)}" loading="lazy" alt="${escape(alt)}"></a><figcaption class="note">${escape(caption)}</figcaption></figure>`;
 const table = (rows) => `<table><tbody>${rows.map(([key, value]) => `<tr><th scope="row">${escape(key)}</th><td>${escape(value)}</td></tr>`).join("")}</tbody></table>`;
 const code = (text) => `<pre><code>${escape(text)}</code></pre>`;
@@ -156,7 +163,7 @@ const out = new URL("dist/", import.meta.url);
 rmSync(out, { recursive: true, force: true });
 mkdirSync(out, { recursive: true });
 cpSync(new URL("screenshots/", import.meta.url), new URL("screenshots/", out), { recursive: true });
-const write = (file, title, content) => writeFileSync(new URL(file, out), page({ title, description: overview, content, current: file }));
+const write = (file, title, content, description = overview) => writeFileSync(new URL(file, out), page({ title, description, content, current: file }));
 write("index.html", "SubZeroDev | SkyNet HR", overviewPage);
-write("install.html", "SubZeroDev | Run SkyNet HR", installPage);
-write("using.html", "SubZeroDev | Using SkyNet HR", usingPage);
+write("install.html", "SubZeroDev | Run SkyNet HR", installPage, "Run SkyNet HR in one Linux container: from source, or from the published image behind your reverse proxy.");
+write("using.html", "SubZeroDev | Using SkyNet HR", usingPage, "What you can do in a SkyNet HR session and what each panel is for.");
